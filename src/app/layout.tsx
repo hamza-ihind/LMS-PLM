@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -17,6 +18,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className={`${geistSans.variable} ${geistMono.variable} min-h-screen font-sans`}>
         <SiteHeader />
         <main className="mx-auto w-full max-w-5xl px-4 py-10">{children}</main>
+        <footer className="border-t">
+          <div className="mx-auto flex w-full max-w-5xl justify-between px-4 py-6 text-xs text-muted-foreground">
+            <span>PLM Academy</span>
+            <Link href="/verify" className="hover:underline">
+              Verify a certificate
+            </Link>
+          </div>
+        </footer>
       </body>
     </html>
   );

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Award } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/session";
 import { getCatalog } from "@/lib/learning";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,7 +11,14 @@ export const metadata: Metadata = { title: "My courses" };
 
 export default async function DashboardPage() {
   const user = await requireUser();
-  const courses = await getCatalog(user);
+  const [courses, certificates] = await Promise.all([
+    getCatalog(user),
+    prisma.certificate.findMany({
+      where: { userId: user.id },
+      orderBy: { issuedAt: "desc" },
+      select: { code: true, issuedAt: true, course: { select: { id: true, title: true } } },
+    }),
+  ]);
 
   const inProgress = courses.filter((c) => c.progress.done > 0 && c.progress.percent < 100).length;
   const completed = courses.filter((c) => c.progress.total > 0 && c.progress.percent === 100).length;
@@ -45,6 +54,33 @@ export default async function DashboardPage() {
             </Link>
           ))}
         </div>
+      )}
+
+      {certificates.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">My certificates</h2>
+          <ul className="divide-y rounded-lg border">
+            {certificates.map((certificate) => (
+              <li key={certificate.code} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span className="flex items-center gap-2">
+                  <Award className="size-4 text-muted-foreground" />
+                  {certificate.course.title}
+                  <span className="text-muted-foreground">
+                    · {certificate.issuedAt.toLocaleDateString("en-GB")} · {certificate.code}
+                  </span>
+                </span>
+                <a
+                  href={`/api/certificates/${certificate.course.id}`}
+                  target="_blank"
+                  rel="noopener"
+                  className="font-medium hover:underline"
+                >
+                  Download
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </div>
   );

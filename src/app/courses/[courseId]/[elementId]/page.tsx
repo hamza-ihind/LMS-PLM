@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
+import { Award, ChevronLeft, ChevronRight, Download, FileText } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getCourseForLearner } from "@/lib/learning";
 import { Button } from "@/components/ui/button";
@@ -49,6 +49,13 @@ export default async function ElementPage({ params }: PageProps<"/courses/[cours
           {data.course.title}
         </Link>
         <ProgressBar progress={data.progress} className="mb-6 mt-2" />
+        {data.progress.total > 0 && data.progress.percent === 100 && (
+          <Button asChild size="sm" className="mb-6 w-full">
+            <a href={`/api/certificates/${data.course.id}`} target="_blank" rel="noopener">
+              <Award className="size-4" /> Download certificate
+            </a>
+          </Button>
+        )}
         <div className="hidden lg:block">
           <CourseOutline data={data} currentId={element.id} />
         </div>

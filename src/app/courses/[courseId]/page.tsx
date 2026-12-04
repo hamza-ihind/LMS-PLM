@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Award } from "lucide-react";
 import { requireUser } from "@/lib/session";
 import { getCourseForLearner } from "@/lib/learning";
 import { Button } from "@/components/ui/button";
@@ -39,11 +40,20 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
         {progress.percent === 100 && progress.total > 0 && (
           <p className="text-sm font-medium">You completed this course.</p>
         )}
-        {next && (
-          <Button asChild className="w-fit">
-            <Link href={`/courses/${course.id}/${next.id}`}>{label}</Link>
-          </Button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {progress.percent === 100 && progress.total > 0 && (
+            <Button asChild>
+              <a href={`/api/certificates/${course.id}`} target="_blank" rel="noopener">
+                <Award className="size-4" /> Download certificate
+              </a>
+            </Button>
+          )}
+          {next && (
+            <Button asChild variant={progress.percent === 100 ? "outline" : "default"}>
+              <Link href={`/courses/${course.id}/${next.id}`}>{label}</Link>
+            </Button>
+          )}
+        </div>
       </div>
 
       {elements.length === 0 ? (
