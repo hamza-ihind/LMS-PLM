@@ -8,7 +8,7 @@ export function RoleButton({ userId, isAdmin }: { userId: string; isAdmin: boole
   const [state, action, pending] = useActionState(setUserRole, undefined);
 
   return (
-    <form action={action} className="flex items-center justify-end gap-2">
+    <form action={action} className="flex items-center gap-2">
       <input type="hidden" name="userId" value={userId} />
       <input type="hidden" name="role" value={isAdmin ? "USER" : "ADMIN"} />
       {state?.error && <span className="text-xs text-destructive">{state.error}</span>}
