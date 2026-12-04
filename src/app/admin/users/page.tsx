@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { ROLE_LABELS } from "@/lib/roles";
+import { ConfirmButton } from "@/components/admin/confirm-button";
+import { PendingButton } from "@/components/admin/pending-button";
 import { RoleButton } from "./role-button";
+import { deleteUser, setUserBanned } from "./actions";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -10,7 +13,7 @@ export default async function AdminUsersPage() {
   const actor = await requireAdmin();
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
-    select: { id: true, name: true, email: true, role: true, emailVerified: true, createdAt: true },
+    select: { id: true, name: true, email: true, role: true, emailVerified: true, banned: true, createdAt: true },
   });
 
   return (
@@ -40,13 +43,33 @@ export default async function AdminUsersPage() {
                     <span className="ml-2 text-xs text-muted-foreground">(unconfirmed)</span>
                   )}
                 </td>
-                <td className="px-4 py-2">{ROLE_LABELS[user.role]}</td>
+                <td className="px-4 py-2">
+                  {ROLE_LABELS[user.role]}
+                  {user.banned && <span className="ml-2 text-xs text-destructive">Deactivated</span>}
+                </td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {user.createdAt.toLocaleDateString("en-GB")}
                 </td>
                 <td className="px-4 py-2">
                   {user.role !== "SUPER_ADMIN" && user.id !== actor.id && (
-                    <RoleButton userId={user.id} isAdmin={user.role === "ADMIN"} />
+                    <div className="flex items-center justify-end gap-1">
+                      <RoleButton userId={user.id} isAdmin={user.role === "ADMIN"} />
+                      <form action={setUserBanned.bind(null, user.id, !user.banned)}>
+                        <PendingButton variant="ghost" size="sm">
+                          {user.banned ? "Reactivate" : "Deactivate"}
+                        </PendingButton>
+                      </form>
+                      <form action={deleteUser.bind(null, user.id)}>
+                        <ConfirmButton
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive"
+                          message={`Delete ${user.name}'s account and all their progress? This can't be undone.`}
+                        >
+                          Delete
+                        </ConfirmButton>
+                      </form>
+                    </div>
                   )}
                 </td>
               </tr>

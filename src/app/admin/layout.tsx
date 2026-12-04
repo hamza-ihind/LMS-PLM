@@ -3,6 +3,8 @@ import { requireAdmin } from "@/lib/session";
 
 const links = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/courses", label: "Courses" },
+  { href: "/admin/groups", label: "Groups" },
   { href: "/admin/users", label: "Users" },
 ];
 
