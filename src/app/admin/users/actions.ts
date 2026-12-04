@@ -36,3 +36,29 @@ export async function setUserRole(_prev: RoleActionState, formData: FormData): P
   revalidatePath("/admin/users");
   return undefined;
 }
+
+/** Shared guard: admins can't act on themselves or on the super admin. */
+async function loadManageableUser(userId: string) {
+  const actor = await requireAdmin();
+  if (userId === actor.id) throw new Error("You can't do this to your own account.");
+  const target = await prisma.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (!target) throw new Error("User not found.");
+  if (target.role === "SUPER_ADMIN") throw new Error("The super admin can't be changed.");
+  return target;
+}
+
+/** Deactivate (ban) or reactivate an account. Deactivating signs the user out everywhere. */
+export async function setUserBanned(userId: string, banned: boolean) {
+  await loadManageableUser(userId);
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: userId }, data: { banned } }),
+    ...(banned ? [prisma.session.deleteMany({ where: { userId } })] : []),
+  ]);
+  revalidatePath("/admin/users");
+}
+
+export async function deleteUser(userId: string) {
+  await loadManageableUser(userId);
+  await prisma.user.delete({ where: { id: userId } });
+  revalidatePath("/admin/users");
+}

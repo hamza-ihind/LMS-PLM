@@ -30,14 +30,15 @@ A learning platform for Product Lifecycle Management (PLM) courses, built for Se
    npm run dev
    ```
 
-Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
+Without `BLOB_READ_WRITE_TOKEN`, uploaded documents are saved in `./.uploads`. Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
 
 ## Deploy to Vercel
 
 1. Import the repository in Vercel.
 2. Add a Postgres database (for example Neon from the Vercel Marketplace) so `DATABASE_URL` is set.
-3. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your Vercel URL), `RESEND_API_KEY`, `EMAIL_FROM` and the `SUPER_ADMIN_*` variables.
-4. Apply migrations and seed once against that database from your machine:
+3. Add a Blob store (Storage → Blob) so `BLOB_READ_WRITE_TOKEN` is set. Course documents are stored there as private files.
+4. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your Vercel URL), `RESEND_API_KEY`, `EMAIL_FROM` and the `SUPER_ADMIN_*` variables.
+5. Apply migrations and seed once against that database from your machine:
    ```bash
    DATABASE_URL="<production url>" npm run db:deploy
    DATABASE_URL="<production url>" SUPER_ADMIN_EMAIL=... SUPER_ADMIN_PASSWORD=... npm run db:seed
@@ -54,13 +55,16 @@ src/lib/auth.ts           Better Auth server config (email + password, verificat
 src/lib/session.ts        getCurrentUser / requireUser / requireAdmin (use these in pages and actions)
 src/proxy.ts              Redirects signed-out visitors away from /dashboard and /admin
 src/app/(auth)/           Login, sign-up, forgot and reset password
-src/app/admin/            Admin area
+src/lib/storage.ts        Document storage (Vercel Blob, or ./.uploads locally)
+src/lib/access.ts         Who can see which course (public, private by group, drafts for admins)
+src/app/api/files/        Serves documents after an access check
+src/app/admin/            Admin area: courses, groups, users
 src/app/dashboard/        Learner dashboard
 ```
 
 ## Roadmap
 
 1. ✅ Foundation: auth, email verification, password reset, roles
-2. Admin course builder: courses, chapters, sections, document uploads, groups
+2. ✅ Admin course builder: courses, chapters, sections, document uploads, groups
 3. Learner experience: catalog, document viewer, mark as done, progress
 4. Certificates and launch
