@@ -1,0 +1,235 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Users and roles
+// ---------------------------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+/// Tables `user`, `session`, `account` and `verification` follow Better Auth's
+/// core schema. Extra fields (role, banned) are declared in src/lib/auth.ts.
+model User {
+  id            String   @id
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          Role     @default(USER)
+  banned        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions     Session[]
+  accounts     Account[]
+  groups       GroupMember[]
+  progress     ElementProgress[]
+  certificates Certificate[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Groups (used to grant access to private courses)
+// ---------------------------------------------------------------------------
+
+model Group {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members GroupMember[]
+  courses CourseGroup[]
+}
+
+model GroupMember {
+  groupId String
+  userId  String
+  addedAt DateTime @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, userId])
+  @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Courses: course -> chapter -> section -> element
+// ---------------------------------------------------------------------------
+
+enum Visibility {
+  PUBLIC
+  PRIVATE
+}
+
+model Course {
+  id          String     @id @default(cuid())
+  title       String
+  description String?
+  coverUrl    String?
+  visibility  Visibility @default(PUBLIC)
+  published   Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  chapters     Chapter[]
+  groups       CourseGroup[]
+  certificates Certificate[]
+}
+
+/// Which groups can see a PRIVATE course.
+model CourseGroup {
+  courseId String
+  groupId  String
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  group  Group  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([courseId, groupId])
+  @@index([groupId])
+}
+
+model Chapter {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sections Section[]
+
+  @@index([courseId, position])
+}
+
+model Section {
+  id        String   @id @default(cuid())
+  chapterId String
+  title     String
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  chapter  Chapter   @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  elements Element[]
+
+  @@index([chapterId, position])
+}
+
+/// v1 only has DOCUMENT elements. New types (video, text, quiz) get added here.
+enum ElementType {
+  DOCUMENT
+}
+
+model Element {
+  id        String      @id @default(cuid())
+  sectionId String
+  title     String
+  type      ElementType @default(DOCUMENT)
+  position  Int
+
+  // DOCUMENT fields
+  fileUrl  String?
+  fileName String?
+  mimeType String?
+  fileSize Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  section  Section           @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  progress ElementProgress[]
+
+  @@index([sectionId, position])
+}
+
+// ---------------------------------------------------------------------------
+// Progress and certificates
+// ---------------------------------------------------------------------------
+
+model ElementProgress {
+  userId      String
+  elementId   String
+  completedAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  element Element @relation(fields: [elementId], references: [id], onDelete: Cascade)
+
+  @@id([userId, elementId])
+  @@index([elementId])
+}
+
+model Certificate {
+  id       String   @id @default(cuid())
+  userId   String
+  courseId String
+  /// Short public code printed on the certificate, checked at /verify/[code].
+  code     String   @unique
+  issuedAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+}

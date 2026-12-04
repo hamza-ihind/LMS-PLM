@@ -1,3 +1,66 @@
-# LMS-PLM
+# PLM Academy
 
-PLM learning platform.
+A learning platform for Product Lifecycle Management (PLM) courses, built for Segula Technologies.
+
+**Stack:** Next.js 16 (App Router, TypeScript) · Tailwind CSS + shadcn/ui · PostgreSQL + Prisma 7 · Better Auth · Resend
+
+## Roles
+
+| Role | How you get it | Can do |
+| --- | --- | --- |
+| Super admin | Created by the seed script from `SUPER_ADMIN_*` env vars | Everything. Can't be demoted or removed from the app. |
+| Admin | Promoted by an admin in **Admin → Users** | Everything except changing the super admin |
+| User | Signs up at `/signup` and confirms their email | Takes courses |
+
+## Run it locally
+
+1. Install Node.js 20+ and have a Postgres database (local, or a free [Neon](https://neon.tech) database).
+2. Copy the env file and fill it in:
+   ```bash
+   cp .env.example .env
+   ```
+3. Install, create the tables, and create the super admin:
+   ```bash
+   npm install
+   npm run db:migrate
+   npm run db:seed
+   ```
+4. Start the app and open http://localhost:3000:
+   ```bash
+   npm run dev
+   ```
+
+Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
+
+## Deploy to Vercel
+
+1. Import the repository in Vercel.
+2. Add a Postgres database (for example Neon from the Vercel Marketplace) so `DATABASE_URL` is set.
+3. Set `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (your Vercel URL), `RESEND_API_KEY`, `EMAIL_FROM` and the `SUPER_ADMIN_*` variables.
+4. Apply migrations and seed once against that database from your machine:
+   ```bash
+   DATABASE_URL="<production url>" npm run db:deploy
+   DATABASE_URL="<production url>" SUPER_ADMIN_EMAIL=... SUPER_ADMIN_PASSWORD=... npm run db:seed
+   ```
+
+Note: Resend's test sender (`onboarding@resend.dev`) only delivers to the email that owns the Resend account. To email other people, verify a domain in Resend and change `EMAIL_FROM`.
+
+## Project layout
+
+```
+prisma/schema.prisma      Data model: users, groups, courses → chapters → sections → elements, progress, certificates
+prisma/seed.ts            Creates the super admin
+src/lib/auth.ts           Better Auth server config (email + password, verification, reset)
+src/lib/session.ts        getCurrentUser / requireUser / requireAdmin (use these in pages and actions)
+src/proxy.ts              Redirects signed-out visitors away from /dashboard and /admin
+src/app/(auth)/           Login, sign-up, forgot and reset password
+src/app/admin/            Admin area
+src/app/dashboard/        Learner dashboard
+```
+
+## Roadmap
+
+1. ✅ Foundation: auth, email verification, password reset, roles
+2. Admin course builder: courses, chapters, sections, document uploads, groups
+3. Learner experience: catalog, document viewer, mark as done, progress
+4. Certificates and launch
