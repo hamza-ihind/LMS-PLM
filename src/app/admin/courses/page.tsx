@@ -24,7 +24,7 @@ export default async function AdminCoursesPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Courses</h1>
+        <h1 className="font-display text-3xl font-semibold">Courses</h1>
         <p className="text-sm text-muted-foreground">{courses.length} courses</p>
       </div>
 
@@ -33,7 +33,7 @@ export default async function AdminCoursesPage() {
       </div>
 
       {courses.length > 0 ? (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {courses.map((course) => (
             <li key={course.id}>
               <Link

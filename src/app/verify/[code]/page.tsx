@@ -23,13 +23,13 @@ export default async function VerifyCodePage({ params }: PageProps<"/verify/[cod
     : null;
 
   return (
-    <div className="mx-auto mt-6 w-full max-w-md">
+    <div className="mx-auto w-full max-w-md px-4 py-16">
       <Card>
         <CardContent className="flex flex-col items-center gap-3 pt-6 text-center">
           {certificate ? (
             <>
-              <BadgeCheck className="size-10 text-primary" />
-              <h1 className="text-xl font-semibold">Valid certificate</h1>
+              <BadgeCheck className="size-10 text-done" />
+              <h1 className="font-display text-2xl font-semibold">Valid certificate</h1>
               <p className="text-sm text-muted-foreground">
                 <span className="font-medium text-foreground">{certificate.user.name}</span> completed{" "}
                 <span className="font-medium text-foreground">{certificate.course.title}</span> on{" "}
@@ -45,7 +45,7 @@ export default async function VerifyCodePage({ params }: PageProps<"/verify/[cod
           ) : (
             <>
               <XCircle className="size-10 text-destructive" />
-              <h1 className="text-xl font-semibold">Certificate not found</h1>
+              <h1 className="font-display text-2xl font-semibold">Certificate not found</h1>
               <p className="text-sm text-muted-foreground">
                 No certificate matches this ID. Check it was typed exactly as printed.
               </p>

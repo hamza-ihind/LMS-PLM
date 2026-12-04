@@ -33,7 +33,7 @@ export default async function EditGroupPage({ params }: PageProps<"/admin/groups
           <Link href="/admin/groups" className="text-sm text-muted-foreground hover:underline">
             ← All groups
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{group.name}</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold">{group.name}</h1>
         </div>
         <form action={deleteGroup.bind(null, group.id)}>
           <ConfirmButton
@@ -58,7 +58,7 @@ export default async function EditGroupPage({ params }: PageProps<"/admin/groups
         <h2 className="text-lg font-semibold">Members ({group.members.length})</h2>
         <AddMemberForm groupId={group.id} />
         {group.members.length > 0 && (
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y rounded-lg border bg-card">
             {group.members.map(({ user }) => (
               <li key={user.id} className="flex items-center justify-between gap-4 px-4 py-2 text-sm">
                 <span>

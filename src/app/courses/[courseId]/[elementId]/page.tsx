@@ -7,6 +7,7 @@ import { getCourseForLearner } from "@/lib/learning";
 import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/learn/progress-bar";
 import { CourseOutline } from "@/components/learn/course-outline";
+import { Container } from "@/components/container";
 import { DoneButton } from "./done-button";
 
 const KIND: Record<string, string> = {
@@ -40,31 +41,31 @@ export default async function ElementPage({ params }: PageProps<"/courses/[cours
   const fileUrl = `/api/files/${element.id}`;
 
   return (
-    <div className="flex flex-col gap-8 lg:flex-row">
-      <aside className="lg:w-64 lg:shrink-0">
+    <Container className="flex flex-col gap-8 py-8 lg:flex-row">
+      <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto">
         <Link
           href={`/courses/${data.course.id}`}
-          className="text-sm font-medium hover:underline"
+          className="font-display text-lg font-semibold leading-snug hover:underline"
         >
           {data.course.title}
         </Link>
         <ProgressBar progress={data.progress} className="mb-6 mt-2" />
         {data.progress.total > 0 && data.progress.percent === 100 && (
-          <Button asChild size="sm" className="mb-6 w-full">
+          <Button asChild size="sm" className="mb-6 w-full bg-signal text-ink hover:bg-signal/90">
             <a href={`/api/certificates/${data.course.id}`} target="_blank" rel="noopener">
               <Award className="size-4" /> Download certificate
             </a>
           </Button>
         )}
         <div className="hidden lg:block">
-          <CourseOutline data={data} currentId={element.id} />
+          <CourseOutline data={data} currentId={element.id} compact />
         </div>
       </aside>
 
       <article className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{element.title}</h1>
+            <h1 className="font-display text-3xl font-semibold">{element.title}</h1>
             <p className="text-sm text-muted-foreground">
               {KIND[element.mimeType ?? ""] ?? "Document"} · {element.fileName}
             </p>
@@ -83,7 +84,7 @@ export default async function ElementPage({ params }: PageProps<"/courses/[cours
           <iframe
             src={fileUrl}
             title={element.title}
-            className="h-[75vh] w-full rounded-lg border"
+            className="h-[75vh] w-full rounded-lg border bg-card"
           />
         ) : null}
         {isPdf && (
@@ -96,7 +97,7 @@ export default async function ElementPage({ params }: PageProps<"/courses/[cours
           </p>
         )}
         {!isPdf && (
-          <div className="flex flex-col items-center gap-3 rounded-lg border px-6 py-16 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-lg border bg-card px-6 py-16 text-center">
             <FileText className="size-10 text-muted-foreground" />
             <p className="max-w-sm text-sm text-muted-foreground">
               This {KIND[element.mimeType ?? ""]?.toLowerCase() ?? "file"} can&apos;t be shown in the
@@ -133,6 +134,6 @@ export default async function ElementPage({ params }: PageProps<"/courses/[cours
           )}
         </div>
       </article>
-    </div>
+    </Container>
   );
 }

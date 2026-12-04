@@ -15,7 +15,7 @@ export function DoneButton({ elementId, done }: { elementId: string; done: boole
     >
       {done ? (
         <>
-          <Check className="size-4" /> Done · undo
+          <Check className="size-4 text-done" /> Done, click to undo
         </>
       ) : (
         "Mark as done"

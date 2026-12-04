@@ -8,7 +8,7 @@ export function SignOutButton() {
   const router = useRouter();
   return (
     <Button
-      variant="outline"
+      variant="ghost"
       size="sm"
       onClick={async () => {
         await authClient.signOut();

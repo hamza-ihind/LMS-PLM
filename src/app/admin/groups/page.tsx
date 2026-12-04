@@ -17,7 +17,7 @@ export default async function AdminGroupsPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Groups</h1>
+        <h1 className="font-display text-3xl font-semibold">Groups</h1>
         <p className="text-sm text-muted-foreground">
           Put users in groups, then give groups access to private courses.
         </p>
@@ -28,7 +28,7 @@ export default async function AdminGroupsPage() {
       </div>
 
       {groups.length > 0 ? (
-        <ul className="divide-y rounded-lg border">
+        <ul className="divide-y rounded-lg border bg-card">
           {groups.map((group) => (
             <li key={group.id}>
               <Link
