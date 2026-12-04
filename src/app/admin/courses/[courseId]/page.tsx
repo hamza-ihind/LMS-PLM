@@ -60,6 +60,31 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
   if (!course) notFound();
   const storage = storageMode();
 
+  // Learner progress: everyone who has finished at least one document in this course.
+  const totalElements = course.chapters.reduce(
+    (sum, chapter) => sum + chapter.sections.reduce((n, section) => n + section.elements.length, 0),
+    0,
+  );
+  const progressRows = await prisma.elementProgress.groupBy({
+    by: ["userId"],
+    where: { element: { section: { chapter: { courseId } } } },
+    _count: { _all: true },
+    _max: { completedAt: true },
+  });
+  const learners = await prisma.user.findMany({
+    where: { id: { in: progressRows.map((row) => row.userId) } },
+    select: { id: true, name: true, email: true },
+  });
+  const learnerById = new Map(learners.map((learner) => [learner.id, learner]));
+  const learnerProgress = progressRows
+    .map((row) => ({
+      user: learnerById.get(row.userId),
+      done: row._count._all,
+      lastActivity: row._max.completedAt,
+    }))
+    .filter((row) => row.user)
+    .sort((a, b) => b.done - a.done);
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -213,6 +238,40 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
             button="Add chapter"
           />
         </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Learner progress</h2>
+        {learnerProgress.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nobody has started this course yet.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-lg border">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-muted/50 text-left text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2 font-medium">Learner</th>
+                  <th className="px-4 py-2 font-medium">Done</th>
+                  <th className="px-4 py-2 font-medium">Last activity</th>
+                </tr>
+              </thead>
+              <tbody>
+                {learnerProgress.map(({ user, done, lastActivity }) => (
+                  <tr key={user!.id} className="border-b last:border-0">
+                    <td className="px-4 py-2">
+                      {user!.name} <span className="text-muted-foreground">· {user!.email}</span>
+                    </td>
+                    <td className="px-4 py-2">
+                      {done} of {totalElements} ({totalElements ? Math.round((done / totalElements) * 100) : 0}%)
+                    </td>
+                    <td className="px-4 py-2 text-muted-foreground">
+                      {lastActivity?.toLocaleDateString("en-GB") ?? ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -59,12 +59,14 @@ src/lib/storage.ts        Document storage (Vercel Blob, or ./.uploads locally)
 src/lib/access.ts         Who can see which course (public, private by group, drafts for admins)
 src/app/api/files/        Serves documents after an access check
 src/app/admin/            Admin area: courses, groups, users
-src/app/dashboard/        Learner dashboard
+src/lib/learning.ts       Catalog and per-user progress queries
+src/app/dashboard/        Learner dashboard: available courses with progress
+src/app/courses/          Course overview and document viewer with mark as done
 ```
 
 ## Roadmap
 
 1. ✅ Foundation: auth, email verification, password reset, roles
 2. ✅ Admin course builder: courses, chapters, sections, document uploads, groups
-3. Learner experience: catalog, document viewer, mark as done, progress
+3. ✅ Learner experience: catalog, document viewer, mark as done, progress
 4. Certificates and launch
