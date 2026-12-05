@@ -32,9 +32,18 @@ A learning platform for Product Lifecycle Management (PLM) courses, built for Se
 
 Without `BLOB_READ_WRITE_TOKEN`, uploaded documents are saved in `./.uploads`. Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
 
+## Course content
+
+Each section holds items of four kinds, added from the admin course page:
+
+- **Documents**: PDF, Word or PowerPoint uploads. PDFs open in the browser; the others download.
+- **Text pages**: written in Markdown (headings, lists, tables, links).
+- **Videos**: paste a YouTube or Vimeo link to embed it, or a direct .mp4/.webm link. Any other link is shown as a button.
+- **Quizzes**: questions with two or more answers; tick every correct one (several ticks make it a "choose all that apply" question). Learners pass at the pass mark (70% by default), which marks the quiz as done. Answers are graded on the server and never sent to the browser.
+
 ## Certificates
 
-When a learner marks every document in a course as done, the course page offers **Download certificate**. The first download issues a certificate with a unique ID (like `2H2A-ACPJ-2AMU`) and the PDF shows the learner's name, course, date and a link to `/verify/<ID>`, where anyone can check it is genuine.
+When a learner finishes every item in a course, the course page offers **Download certificate**. The first download issues a certificate with a unique ID (like `2H2A-ACPJ-2AMU`) and the PDF shows the learner's name, course, date and a link to `/verify/<ID>`, where anyone can check it is genuine.
 
 - Set `CERTIFICATE_ISSUER` to change the name printed on certificates.
 - Add a PNG logo at `public/certificate-logo.png` to print it at the top instead of the name.
@@ -70,7 +79,7 @@ src/lib/learning.ts       Catalog and per-user progress queries
 src/app/dashboard/        Learner dashboard: available courses with progress
 src/lib/certificates.ts   Issues certificate codes and draws the certificate PDF
 src/app/verify/           Public certificate verification
-src/app/courses/          Course overview and document viewer with mark as done
+src/app/courses/          Course overview, item viewer (documents, text, video, quiz) with mark as done
 ```
 
 ## Roadmap
@@ -79,3 +88,4 @@ src/app/courses/          Course overview and document viewer with mark as done
 2. ✅ Admin course builder: courses, chapters, sections, document uploads, groups
 3. ✅ Learner experience: catalog, document viewer, mark as done, progress
 4. ✅ Certificates and launch
+5. ✅ Text pages, videos and quizzes

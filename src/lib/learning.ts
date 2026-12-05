@@ -67,7 +67,17 @@ export async function getCourseForLearner(user: CurrentUser, courseId: string) {
               title: true,
               elements: {
                 orderBy: { position: "asc" },
-                select: { id: true, title: true, type: true, fileName: true, mimeType: true, fileSize: true },
+                select: {
+                  id: true,
+                  title: true,
+                  type: true,
+                  fileName: true,
+                  mimeType: true,
+                  fileSize: true,
+                  body: true,
+                  videoUrl: true,
+                  passMark: true,
+                },
               },
             },
           },

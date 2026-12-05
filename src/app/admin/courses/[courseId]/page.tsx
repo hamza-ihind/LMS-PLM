@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, ListChecks, Pencil, PlayCircle, Type } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/session";
 import { storageMode } from "@/lib/storage";
@@ -12,6 +13,7 @@ import { PendingButton } from "@/components/admin/pending-button";
 import { CourseDetailsForm } from "./course-details-form";
 import { UploadDocumentForm } from "./upload-document-form";
 import {
+  addElement,
   addChapter,
   addSection,
   deleteChapter,
@@ -28,6 +30,13 @@ import {
 } from "../actions";
 
 export const metadata: Metadata = { title: "Edit course" };
+
+const ELEMENT_LABEL = { DOCUMENT: "Document", TEXT: "Text page", VIDEO: "Video", QUIZ: "Quiz" } as const;
+
+function ElementIcon({ type }: { type: keyof typeof ELEMENT_LABEL }) {
+  const Icon = { DOCUMENT: FileText, TEXT: Type, VIDEO: PlayCircle, QUIZ: ListChecks }[type];
+  return <Icon className="size-4 shrink-0 text-muted-foreground" aria-label={ELEMENT_LABEL[type]} />;
+}
 
 function formatSize(bytes: number | null) {
   if (!bytes) return "";
@@ -187,34 +196,65 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
                   <div className="flex flex-col gap-1 border-t px-3 py-2">
                     {section.elements.map((element, elementIndex) => (
                       <div key={element.id} className="flex items-center gap-2">
-                        <FileText className="size-4 shrink-0 text-muted-foreground" />
+                        <ElementIcon type={element.type} />
                         <RenameForm
                           action={renameElement.bind(null, element.id)}
                           defaultValue={element.title}
-                          label="Document title"
+                          label="Item title"
                         />
-                        <span className="hidden shrink-0 text-xs text-muted-foreground md:inline">
-                          {element.fileName} · {formatSize(element.fileSize)}
-                        </span>
-                        <a
-                          href={`/api/files/${element.id}?download`}
-                          className="shrink-0 rounded-md p-2 hover:bg-accent"
-                          aria-label="Download"
-                        >
-                          <Download className="size-4" />
-                        </a>
+                        <div className="flex shrink-0 items-center justify-end gap-1 md:w-56">
+                        {element.type === "DOCUMENT" ? (
+                          <>
+                            <span className="hidden min-w-0 truncate text-xs text-muted-foreground md:inline">
+                              {element.fileName} · {formatSize(element.fileSize)}
+                            </span>
+                            <a
+                              href={`/api/files/${element.id}?download`}
+                              className="shrink-0 rounded-md p-2 hover:bg-accent"
+                              aria-label="Download"
+                            >
+                              <Download className="size-4" />
+                            </a>
+                          </>
+                        ) : (
+                          <Link
+                            href={`/admin/courses/${course.id}/elements/${element.id}`}
+                            className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium hover:bg-accent"
+                          >
+                            <Pencil className="size-4" /> Edit {ELEMENT_LABEL[element.type].toLowerCase()}
+                          </Link>
+                        )}
+                        </div>
                         <ItemControls
                           onUp={moveElement.bind(null, element.id, "up")}
                           onDown={moveElement.bind(null, element.id, "down")}
                           onDelete={deleteElement.bind(null, element.id)}
                           isFirst={elementIndex === 0}
                           isLast={elementIndex === section.elements.length - 1}
-                          deleteMessage={`Delete document "${element.title}"?`}
+                          deleteMessage={`Delete ${ELEMENT_LABEL[element.type].toLowerCase()} "${element.title}"?`}
                         />
                       </div>
                     ))}
-                    <div className="pt-1">
+                    <div className="flex flex-col gap-2 pt-2">
                       <UploadDocumentForm sectionId={section.id} storage={storage} />
+                      <form className="flex flex-wrap items-center gap-2">
+                        <Input
+                          name="title"
+                          placeholder="Title for a text page, video or quiz"
+                          aria-label="New item title"
+                          required
+                          className="h-8 w-72"
+                        />
+                        <PendingButton formAction={addElement.bind(null, section.id, "TEXT")} variant="outline" size="sm">
+                          <Type className="size-4" /> Add text page
+                        </PendingButton>
+                        <PendingButton formAction={addElement.bind(null, section.id, "VIDEO")} variant="outline" size="sm">
+                          <PlayCircle className="size-4" /> Add video
+                        </PendingButton>
+                        <PendingButton formAction={addElement.bind(null, section.id, "QUIZ")} variant="outline" size="sm">
+                          <ListChecks className="size-4" /> Add quiz
+                        </PendingButton>
+                      </form>
                     </div>
                   </div>
                 </div>
