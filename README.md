@@ -32,6 +32,13 @@ A learning platform for Product Lifecycle Management (PLM) courses, built for Se
 
 Without `BLOB_READ_WRITE_TOKEN`, uploaded documents are saved in `./.uploads`. Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
 
+## Certificates
+
+When a learner marks every document in a course as done, the course page offers **Download certificate**. The first download issues a certificate with a unique ID (like `2H2A-ACPJ-2AMU`) and the PDF shows the learner's name, course, date and a link to `/verify/<ID>`, where anyone can check it is genuine.
+
+- Set `CERTIFICATE_ISSUER` to change the name printed on certificates.
+- Add a PNG logo at `public/certificate-logo.png` to print it at the top instead of the name.
+
 ## Deploy to Vercel
 
 1. Import the repository in Vercel.
@@ -61,6 +68,8 @@ src/app/api/files/        Serves documents after an access check
 src/app/admin/            Admin area: courses, groups, users
 src/lib/learning.ts       Catalog and per-user progress queries
 src/app/dashboard/        Learner dashboard: available courses with progress
+src/lib/certificates.ts   Issues certificate codes and draws the certificate PDF
+src/app/verify/           Public certificate verification
 src/app/courses/          Course overview and document viewer with mark as done
 ```
 
@@ -69,4 +78,4 @@ src/app/courses/          Course overview and document viewer with mark as done
 1. ✅ Foundation: auth, email verification, password reset, roles
 2. ✅ Admin course builder: courses, chapters, sections, document uploads, groups
 3. ✅ Learner experience: catalog, document viewer, mark as done, progress
-4. Certificates and launch
+4. ✅ Certificates and launch

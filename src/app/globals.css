@@ -1,24 +1,35 @@
 @import "tailwindcss";
 
 /* Neutral, light theme in the shadcn/ui token format, so shadcn components drop in. */
+/*
+ * PLM Academy palette: an engineering drawing.
+ * ink = drafting navy, paper = cool sheet, primary = drafting blue,
+ * signal = annotation amber (completion, certificates), done = green check.
+ */
 :root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --radius: 0.375rem;
+  --ink: #14213d;
+  --paper: #f6f7f9;
+  --line: #d9dee7;
+  --signal: #e3a21a;
+  --done: #1e8e5a;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --primary: #1f4fd1;
+  --primary-foreground: #ffffff;
+  --secondary: #eaeef5;
+  --secondary-foreground: var(--ink);
+  --muted: #eef1f6;
+  --muted-foreground: #5b6578;
+  --accent: #e8eefc;
+  --accent-foreground: var(--ink);
+  --destructive: #c4321c;
+  --border: var(--line);
+  --input: #c9d0dc;
+  --ring: #1f4fd1;
 }
 
 @theme inline {
@@ -38,11 +49,17 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-signal: var(--signal);
+  --color-done: var(--done);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-plex-sans);
+  --font-display: var(--font-plex-condensed);
+  --font-mono: var(--font-plex-mono);
 }
 
 @layer base {
@@ -52,4 +69,39 @@
   body {
     @apply bg-background text-foreground antialiased;
   }
+}
+
+@layer components {
+  /* Blueprint grid: the house texture for dark brand surfaces. */
+  .blueprint {
+    background-color: var(--ink);
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    color: #fff;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The one orchestrated motion: the lifecycle loop draws itself on the home page. */
+@keyframes draw-loop {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes stage-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.lifecycle-loop { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw-loop 1.6s ease-out forwards; }
+.lifecycle-stage { opacity: 0; animation: stage-in 0.4s ease-out forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .lifecycle-loop { animation: none; stroke-dashoffset: 0; }
+  .lifecycle-stage { animation: none; opacity: 1; }
 }

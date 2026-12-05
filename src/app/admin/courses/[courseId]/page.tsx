@@ -92,7 +92,7 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
           <Link href="/admin/courses" className="text-sm text-muted-foreground hover:underline">
             ← All courses
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">{course.title}</h1>
+          <h1 className="mt-1 font-display text-3xl font-semibold">{course.title}</h1>
           <p className="text-sm text-muted-foreground">
             {course.published ? "Published: visible to learners." : "Draft: only admins can see it."}
           </p>
@@ -142,7 +142,7 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
         )}
 
         {course.chapters.map((chapter, chapterIndex) => (
-          <div key={chapter.id} className="rounded-lg border">
+          <div key={chapter.id} className="rounded-lg border bg-card">
             <div className="flex items-center gap-2 border-b bg-muted/40 px-3 py-2">
               <span className="w-20 shrink-0 text-xs font-medium uppercase text-muted-foreground">
                 Chapter {chapterIndex + 1}
@@ -245,7 +245,7 @@ export default async function EditCoursePage({ params }: PageProps<"/admin/cours
         {learnerProgress.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nobody has started this course yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full text-sm">
               <thead className="border-b bg-muted/50 text-left text-muted-foreground">
                 <tr>
