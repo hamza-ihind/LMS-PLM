@@ -3,7 +3,14 @@ import { CheckCircle2, Circle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { LearnerCourse } from "@/lib/learning";
 
-/** Chapters, sections and documents with done marks. `compact` is the sidebar version. */
+const TYPE_LABEL: Record<string, string> = {
+  DOCUMENT: "Document",
+  TEXT: "Reading",
+  VIDEO: "Video",
+  QUIZ: "Quiz",
+};
+
+/** Chapters, sections and elements with done marks. `compact` is the sidebar version. */
 export function CourseOutline({
   data,
   currentId,
@@ -57,11 +64,16 @@ export function CourseOutline({
                           <Circle className="size-4 shrink-0 text-muted-foreground/60" aria-label="Not done" />
                         )}
                         <span className="truncate">{element.title}</span>
+                        {!compact && (
+                          <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                            {TYPE_LABEL[element.type]}
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
                   {section.elements.length === 0 && (
-                    <p className="px-4 py-3 text-xs text-muted-foreground">No documents yet.</p>
+                    <p className="px-4 py-3 text-xs text-muted-foreground">Nothing here yet.</p>
                   )}
                 </div>
               </div>

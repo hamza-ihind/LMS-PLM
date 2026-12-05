@@ -266,3 +266,118 @@ export async function moveElement(elementId: string, direction: Direction) {
   );
   refresh(await courseIdOfSection(element.sectionId));
 }
+
+// ---------------------------------------------------------------------------
+// Text pages, videos and quizzes
+// ---------------------------------------------------------------------------
+
+export async function addElement(sectionId: string, type: "TEXT" | "VIDEO" | "QUIZ", formData: FormData) {
+  await requireAdmin();
+  const parsed = title.safeParse(formData.get("title"));
+  if (!parsed.success) return;
+  const last = await prisma.element.aggregate({ where: { sectionId }, _max: { position: true } });
+  const element = await prisma.element.create({
+    data: {
+      sectionId,
+      type,
+      title: parsed.data,
+      position: (last._max.position ?? -1) + 1,
+      passMark: type === "QUIZ" ? 70 : null,
+    },
+  });
+  const courseId = await courseIdOfSection(sectionId);
+  refresh(courseId);
+  redirect(`/admin/courses/${courseId}/elements/${element.id}`);
+}
+
+export type ElementFormState = { error?: string; saved?: boolean } | undefined;
+
+const textPage = z.object({ title, body: z.string().max(100_000) });
+
+export async function saveTextElement(
+  elementId: string,
+  _prev: ElementFormState,
+  formData: FormData,
+): Promise<ElementFormState> {
+  await requireAdmin();
+  const parsed = textPage.safeParse({ title: formData.get("title"), body: formData.get("body") ?? "" });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
+  const element = await prisma.element.update({ where: { id: elementId, type: "TEXT" }, data: parsed.data });
+  refresh(await courseIdOfSection(element.sectionId));
+  return { saved: true };
+}
+
+const video = z.object({
+  title,
+  videoUrl: z.string().trim().url("Enter a full link, starting with https://"),
+  body: z.string().max(20_000),
+});
+
+export async function saveVideoElement(
+  elementId: string,
+  _prev: ElementFormState,
+  formData: FormData,
+): Promise<ElementFormState> {
+  await requireAdmin();
+  const parsed = video.safeParse({
+    title: formData.get("title"),
+    videoUrl: formData.get("videoUrl"),
+    body: formData.get("body") ?? "",
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid data." };
+  const element = await prisma.element.update({
+    where: { id: elementId, type: "VIDEO" },
+    data: { ...parsed.data, body: parsed.data.body || null },
+  });
+  refresh(await courseIdOfSection(element.sectionId));
+  return { saved: true };
+}
+
+const quiz = z.object({
+  title,
+  passMark: z.number().int().min(1).max(100),
+  questions: z
+    .array(
+      z.object({
+        prompt: z.string().trim().min(1, "Every question needs a question text."),
+        options: z
+          .array(z.object({ text: z.string().trim().min(1, "Every answer needs text."), correct: z.boolean() }))
+          .min(2, "Every question needs at least two answers.")
+          .refine((options) => options.some((o) => o.correct), "Every question needs at least one correct answer."),
+      }),
+    )
+    .min(1, "Add at least one question."),
+});
+
+export type QuizInput = z.input<typeof quiz>;
+
+/** Replaces the quiz's questions with the given ones. Past attempts are kept. */
+export async function saveQuiz(elementId: string, input: QuizInput): Promise<ElementFormState> {
+  await requireAdmin();
+  const parsed = quiz.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid quiz." };
+  const { title: quizTitle, passMark, questions } = parsed.data;
+
+  const element = await prisma.$transaction(async (tx) => {
+    const updated = await tx.element.update({
+      where: { id: elementId, type: "QUIZ" },
+      data: { title: quizTitle, passMark },
+    });
+    await tx.quizQuestion.deleteMany({ where: { elementId } });
+    for (const [qi, question] of questions.entries()) {
+      await tx.quizQuestion.create({
+        data: {
+          elementId,
+          prompt: question.prompt,
+          position: qi,
+          options: {
+            create: question.options.map((option, oi) => ({ text: option.text, correct: option.correct, position: oi })),
+          },
+        },
+      });
+    }
+    return updated;
+  });
+  refresh(await courseIdOfSection(element.sectionId));
+  return { saved: true };
+}

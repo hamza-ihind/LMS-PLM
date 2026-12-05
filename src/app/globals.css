@@ -105,3 +105,25 @@
   .lifecycle-loop { animation: none; stroke-dashoffset: 0; }
   .lifecycle-stage { animation: none; opacity: 1; }
 }
+
+/* Text pages written by admins (Markdown). */
+.prose-plm { max-width: 72ch; line-height: 1.7; }
+.prose-plm > * + * { margin-top: 1em; }
+.prose-plm h1, .prose-plm h2, .prose-plm h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.2; margin-top: 1.6em; }
+.prose-plm > :first-child { margin-top: 0; }
+.prose-plm h1 { font-size: 1.875rem; }
+.prose-plm h2 { font-size: 1.5rem; border-bottom: 2px solid var(--ink); padding-bottom: 0.25em; }
+.prose-plm h3 { font-size: 1.25rem; }
+.prose-plm ul { list-style: disc; padding-left: 1.4em; }
+.prose-plm ol { list-style: decimal; padding-left: 1.4em; }
+.prose-plm li + li { margin-top: 0.35em; }
+.prose-plm a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.prose-plm strong { font-weight: 600; }
+.prose-plm blockquote { border-left: 3px solid var(--signal); padding-left: 1em; color: var(--muted-foreground); }
+.prose-plm code { font-family: var(--font-mono); font-size: 0.9em; background: var(--muted); padding: 0.1em 0.35em; border-radius: 4px; }
+.prose-plm pre { background: var(--ink); color: #fff; padding: 1em; border-radius: 6px; overflow-x: auto; }
+.prose-plm pre code { background: none; padding: 0; }
+.prose-plm table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.prose-plm th, .prose-plm td { border: 1px solid var(--line); padding: 0.5em 0.75em; text-align: left; }
+.prose-plm th { background: var(--muted); font-weight: 600; }
+.prose-plm img { max-width: 100%; border-radius: 6px; }

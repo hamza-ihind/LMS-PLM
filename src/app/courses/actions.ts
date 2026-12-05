@@ -10,9 +10,10 @@ export async function setElementDone(elementId: string, done: boolean) {
   const user = await requireUser();
   const element = await prisma.element.findUnique({
     where: { id: elementId },
-    select: { section: { select: { chapter: { select: { courseId: true } } } } },
+    select: { type: true, section: { select: { chapter: { select: { courseId: true } } } } },
   });
-  if (!element) return;
+  // Quizzes are only marked done by passing them (see quiz-actions.ts).
+  if (!element || element.type === "QUIZ") return;
   const courseId = element.section.chapter.courseId;
   if (!(await canViewCourse(user, courseId))) return;
 

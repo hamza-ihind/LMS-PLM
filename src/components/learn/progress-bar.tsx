@@ -28,10 +28,10 @@ export function ProgressBar({
       </div>
       <p className={cn("mt-2 text-xs", tone === "dark" ? "text-white/70" : "text-muted-foreground")}>
         {progress.total === 0
-          ? "No documents yet"
+          ? "Nothing to do yet"
           : complete
-            ? `Completed, all ${progress.total} documents`
-            : `${progress.done} of ${progress.total} documents done`}
+            ? `Completed, all ${progress.total} items`
+            : `${progress.done} of ${progress.total} items done`}
       </p>
     </div>
   );

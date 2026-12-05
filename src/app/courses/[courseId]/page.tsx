@@ -65,7 +65,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[course
 
       <Container className="max-w-4xl py-12">
         {elements.length === 0 ? (
-          <p className="text-muted-foreground">This course has no documents yet.</p>
+          <p className="text-muted-foreground">This course has no content yet.</p>
         ) : (
           <CourseOutline data={data} />
         )}

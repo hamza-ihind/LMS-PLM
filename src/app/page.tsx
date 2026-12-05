@@ -8,18 +8,18 @@ import { LifecycleDiagram } from "@/components/brand/lifecycle-diagram";
 const steps = [
   {
     icon: FileText,
-    title: "Read the course documents",
-    text: "Each course is split into chapters and short sections. Open the PDFs in your browser or download the Word and PowerPoint files.",
+    title: "Read, watch and practise",
+    text: "Each course is split into chapters and short sections of documents, reading pages, videos and quizzes.",
   },
   {
     icon: BookOpenCheck,
     title: "Track what you've finished",
-    text: "Mark each document as done. Your progress is saved, so you can stop and pick up where you left off.",
+    text: "Mark each item as done, or pass its quiz. Your progress is saved, so you can stop and pick up where you left off.",
   },
   {
     icon: ShieldCheck,
     title: "Earn a certificate",
-    text: "Finish every document in a course to download a certificate with an ID anyone can verify.",
+    text: "Finish everything in a course to download a certificate with an ID anyone can verify.",
   },
 ];
 
