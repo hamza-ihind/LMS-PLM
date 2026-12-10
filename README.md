@@ -8,8 +8,8 @@ A learning platform for Product Lifecycle Management (PLM) courses, built for Se
 
 | Role | How you get it | Can do |
 | --- | --- | --- |
-| Super admin | Created by the seed script from `SUPER_ADMIN_*` env vars | Everything. Can't be demoted or removed from the app. |
-| Admin | Promoted by an admin in **Admin → Users** | Everything except changing the super admin |
+| Super admin | The first one is created by the seed script from `SUPER_ADMIN_*` env vars; a super admin can make any other account a super admin in **Admin → Users** | Everything. Can't be demoted or removed from the app. |
+| Admin | Promoted by an admin in **Admin → Users** | Everything except changing super admins or creating new ones |
 | User | Signs up at `/signup` and confirms their email | Takes courses |
 
 ## Run it locally
@@ -30,7 +30,7 @@ A learning platform for Product Lifecycle Management (PLM) courses, built for Se
    npm run dev
    ```
 
-Without `BLOB_READ_WRITE_TOKEN`, uploaded documents are saved in `./.uploads`. Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal, so you can click the links from there.
+Without `BLOB_READ_WRITE_TOKEN`, uploaded documents are saved in `./.uploads`. Without `RESEND_API_KEY`, confirmation and password-reset emails are printed in the terminal (or the Vercel logs), so you can click the links from there. An admin can also click **Confirm email** next to an unconfirmed account in **Admin → Users**.
 
 ## Course content
 
@@ -66,7 +66,7 @@ Note: Resend's test sender (`onboarding@resend.dev`) only delivers to the email 
 
 ```
 prisma/schema.prisma      Data model: users, groups, courses → chapters → sections → elements, progress, certificates
-prisma/seed.ts            Creates the super admin
+prisma/seed.ts            Creates the first super admin
 src/lib/auth.ts           Better Auth server config (email + password, verification, reset)
 src/lib/session.ts        getCurrentUser / requireUser / requireAdmin (use these in pages and actions)
 src/proxy.ts              Redirects signed-out visitors away from /dashboard and /admin

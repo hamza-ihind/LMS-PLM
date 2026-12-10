@@ -69,7 +69,7 @@ export default async function HomePage() {
           <h2 className="font-display text-2xl font-semibold">How it works</h2>
           <ol className="mt-8 grid gap-10 md:grid-cols-3">
             {steps.map((step, i) => (
-              <li key={step.title} className="flex flex-col gap-3 border-t-2 border-ink pt-5">
+              <li key={step.title} className="flex flex-col gap-3 border-t-2 border-foreground pt-5">
                 <span className="flex items-center gap-3">
                   <span className="font-display text-sm font-semibold text-muted-foreground">Step {i + 1}</span>
                   <step.icon className="size-5 text-primary" />

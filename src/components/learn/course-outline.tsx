@@ -28,7 +28,7 @@ export function CourseOutline({
         const chapterDone = chapterElements.filter((e) => doneIds.has(e.id)).length;
         return (
           <div key={chapter.id} className={cn("flex flex-col", compact ? "gap-2" : "gap-4")}>
-            <div className={cn("flex items-baseline justify-between gap-3", !compact && "border-b-2 border-ink pb-2")}>
+            <div className={cn("flex items-baseline justify-between gap-3", !compact && "border-b-2 border-foreground pb-2")}>
               <h2 className={cn("font-display font-semibold", compact ? "text-sm" : "text-xl")}>
                 <span className="text-muted-foreground">Chapter {chapterIndex + 1}.</span> {chapter.title}
               </h2>
