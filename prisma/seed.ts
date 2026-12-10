@@ -35,12 +35,6 @@ async function main() {
     data: { role: "SUPER_ADMIN", emailVerified: true, banned: false, name },
   });
 
-  // There is only one super admin: demote any other account that has the role.
-  await prisma.user.updateMany({
-    where: { role: "SUPER_ADMIN", id: { not: user.id } },
-    data: { role: "ADMIN" },
-  });
-
   console.info(`Super admin ready: ${email}`);
 }
 

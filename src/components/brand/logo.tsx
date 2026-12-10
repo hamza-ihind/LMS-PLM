@@ -13,7 +13,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2 font-display text-lg font-semibold text-ink", className)}>
+    <span className={cn("inline-flex items-center gap-2 font-display text-lg font-semibold text-foreground", className)}>
       <LogoMark />
       PLM Academy
     </span>

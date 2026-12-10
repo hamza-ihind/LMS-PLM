@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
 import { Logo } from "@/components/brand/logo";
+import { ThemeProvider } from "@/components/theme-provider";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
@@ -20,8 +21,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${plexSans.variable} ${plexCondensed.variable} ${plexMono.variable} flex min-h-screen flex-col font-sans`}>
+        <ThemeProvider>
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <footer className="border-t bg-card">
@@ -32,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </Link>
           </div>
         </footer>
+        </ThemeProvider>
       </body>
     </html>
   );

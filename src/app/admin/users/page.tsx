@@ -5,7 +5,7 @@ import { ROLE_LABELS } from "@/lib/roles";
 import { ConfirmButton } from "@/components/admin/confirm-button";
 import { PendingButton } from "@/components/admin/pending-button";
 import { RoleButton } from "./role-button";
-import { deleteUser, setUserBanned } from "./actions";
+import { confirmUserEmail, deleteUser, setUserBanned } from "./actions";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -30,7 +30,7 @@ export default async function AdminUsersPage() {
               <th className="px-4 py-2 font-medium">Email</th>
               <th className="px-4 py-2 font-medium">Role</th>
               <th className="px-4 py-2 font-medium">Joined</th>
-              <th className="px-4 py-2" />
+              <th className="w-[22rem] px-4 py-2" />
             </tr>
           </thead>
           <tbody>
@@ -40,7 +40,14 @@ export default async function AdminUsersPage() {
                 <td className="px-4 py-2">
                   {user.email}
                   {!user.emailVerified && (
-                    <span className="ml-2 text-xs text-muted-foreground">(unconfirmed)</span>
+                    <span className="ml-2 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                      (unconfirmed)
+                      <form action={confirmUserEmail.bind(null, user.id)}>
+                        <PendingButton variant="link" size="sm" className="h-auto px-1 text-xs">
+                          Confirm email
+                        </PendingButton>
+                      </form>
+                    </span>
                   )}
                 </td>
                 <td className="px-4 py-2">
@@ -52,8 +59,21 @@ export default async function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-2">
                   {user.role !== "SUPER_ADMIN" && user.id !== actor.id && (
-                    <div className="flex items-center justify-end gap-1">
-                      <RoleButton userId={user.id} isAdmin={user.role === "ADMIN"} />
+                    <div className="flex flex-wrap items-center justify-end gap-1">
+                      <RoleButton
+                        userId={user.id}
+                        role={user.role === "ADMIN" ? "USER" : "ADMIN"}
+                        label={user.role === "ADMIN" ? "Remove admin" : "Make admin"}
+                      />
+                      {actor.role === "SUPER_ADMIN" && (
+                        <RoleButton
+                          userId={user.id}
+                          role="SUPER_ADMIN"
+                          label="Make super admin"
+                          variant="ghost"
+                          confirmMessage={`Make ${user.name} a super admin? They will have full control, and nobody can remove the role from inside the app.`}
+                        />
+                      )}
                       <form action={setUserBanned.bind(null, user.id, !user.banned)}>
                         <PendingButton variant="ghost" size="sm">
                           {user.banned ? "Reactivate" : "Deactivate"}
